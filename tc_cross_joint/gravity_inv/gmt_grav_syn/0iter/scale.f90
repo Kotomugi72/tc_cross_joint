@@ -25,10 +25,10 @@
   !----
   !    You need to set the lat and lon of selected area
   !----
-  lon1=110.0
-  lon2=122.0
-  lat1=8.0
-  lat2=22.0
+  lon1=97.5
+  lon2=101.0
+  lat1=23.5
+  lat2=26.5
   
   n=0
   

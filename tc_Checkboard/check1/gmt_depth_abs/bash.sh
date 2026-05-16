@@ -40,5 +40,6 @@ bash copyfig.sh
 
 cd allfig
    bash bash.sh
+   rm *.bb
 cd ..
 

@@ -1,0 +1,10 @@
+# GMT 5 Session common arguments shelf
+BEGIN GMT 5.4.5
+B	5f5/5f5news
+J	M
+JM	M105.0/18/2.0i
+R	80/130/-2/38
+X	3.0i
+Y	0.0i
+L	11
+END

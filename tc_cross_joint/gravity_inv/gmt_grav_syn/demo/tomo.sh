@@ -24,11 +24,13 @@ path="tectonic"
 #    Define map bounds: MINLON/MAXLON/MINLAT/MAXLAT 
 #####
 
-LATLON="110/122/8/22"
+LATLON="97.5/101/23.5/26.5"
+
+
 #####
 #    Define Mercator projection: Center lon,la, Plot_Width   
 #####
-PROJ="M116/15/5i"
+PROJ="M99.0/25.0/5i"
 #####
 #    Define Coastline resolution: one of fhilc 
 #    (f)ull, (h)igh, (i)ntermediate, (l)ow, and (c)rude)

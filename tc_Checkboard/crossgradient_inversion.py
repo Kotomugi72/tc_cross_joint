@@ -15,15 +15,16 @@ def central_difference_worker(i, j, k, m1, m2, dx, dy, dz):
     tz = ((m1[i+1, j, k] - m1[i-1, j, k]) / (2*dx)) * ((m2[i, j+1, k] - m2[i, j-1, k]) / (2*dy)) \
        - ((m1[i, j+1, k] - m1[i, j-1, k]) / (2*dy)) * ((m2[i+1, j, k] - m2[i-1, j, k]) / (2*dx))
     return i, j, k, tx, ty, tz
+# m1,m2对应速度，密度模型，使用中心差分将txyz展开为离散的网格
 
 def central_difference(m1, m2, dx, dy, dz):
     nx, ny, nz = m1.shape
     tx, ty, tz = np.zeros_like(m1), np.zeros_like(m1), np.zeros_like(m1)
     
-    # Parallel execution of central difference calculation using ProcessPoolExecutor
+    # Parallel execution of central difference calculation using ProcessPoolExecutor 使用ProcessPoolExecutor并行计算
     with ProcessPoolExecutor() as executor:  # Use ProcessPoolExecutor
         futures = []
-        for i in range(1, nx-1):
+        for i in range(1, nx-1):  # 边界保护，避开模型最外层边缘
             for j in range(1, ny-1):
                 for k in range(1, nz-1):
                     futures.append(executor.submit(central_difference_worker, i, j, k, m1, m2, dx, dy, dz))
@@ -54,6 +55,7 @@ def gradient_derivative_worker(i, j, k, m1, m2, dx, dy, dz):
               - ((m1[i, j+1, k] - m1[i, j-1, k]) / (2*dy)) * (1 / (2*dx))
     
     return i, j, k, dtx_dms_x, dtx_dms_y, dtx_dms_z, dtx_dmg_x, dtx_dmg_y, dtx_dmg_z
+# 计算节点交叉梯度灵敏度，采用集中化近似
 
 def calculate_gradient_derivatives(m1, m2, dx, dy, dz):
     nx, ny, nz = m1.shape
@@ -77,20 +79,21 @@ def calculate_gradient_derivatives(m1, m2, dx, dy, dz):
     return dtx_dms_x, dtx_dms_y, dtx_dms_z, dtx_dmg_x, dtx_dmg_y, dtx_dmg_z
 
 
-# Sparse matrix least squares solver
+# Sparse matrix least squares solver  
+# 使用LSMR求解AX=B
 def solve_least_squares(A, B):
     result = lsmr(A, B)
     return result[0]  # Return the solution
 
 def main():
     # File paths
-    file1 = 'data/delta_ms0.dat'
+    file1 = 'data/delta_ms0.dat'  # 单独反演的增量
     file2 = 'data/delta_mg0.dat'
     file3 = 'data/mod_iter0.dat'   #file3 = 'data/mod_iter1.dat'
     file4 = 'data/joint_mod_iter0.dat'  #file4 = 'data/joint_mod_iter1.dat'
 
     # Load data
-    data1 = np.loadtxt(file1)
+    data1 = np.loadtxt(file1)  # 加载文本数据为 numpy 数组
     data2 = np.loadtxt(file2)
     data3 = np.loadtxt(file3)
     data4 = np.loadtxt(file4)
@@ -104,7 +107,7 @@ def main():
     ny = len(np.unique(ms_y1))
     nz = len(np.unique(ms_z1))
     
-    ms_0 = ms_v1.reshape((nx, ny, nz), order='F')
+    ms_0 = ms_v1.reshape((nx, ny, nz), order='F')  # 列优先
     mg_0 = mg_v1.reshape((nx, ny, nz), order='F')
 
     # Compute initial model cross-gradient
@@ -114,7 +117,7 @@ def main():
     dtx_dms_x, dtx_dms_y, dtx_dms_z, dtx_dmg_x, dtx_dmg_y, dtx_dmg_z = calculate_gradient_derivatives(ms_0, mg_0, 1, 1, 1)
 
     # Convert 3D model results to column vectors
-    tx0_col = tx0.flatten(order='F')
+    tx0_col = tx0.flatten(order='F')  # 将所有 3D 结果展平为 1D 列向量
     ty0_col = ty0.flatten(order='F')
     tz0_col = tz0.flatten(order='F')
 
@@ -159,7 +162,7 @@ def main():
     I_g = I * alpha_g  # alpha_g * I
 
     # Diagonal matrices
-    dtx_dms_x_diag = diags(beta_t * dtx_dms_x_col)
+    dtx_dms_x_diag = diags(beta_t * dtx_dms_x_col)  # 对角线构建矩阵
     dtx_dmg_x_diag = diags(beta_t * dtx_dmg_x_col)
     dtx_dms_y_diag = diags(beta_t * dtx_dms_y_col)
     dtx_dmg_y_diag = diags(beta_t * dtx_dmg_y_col)

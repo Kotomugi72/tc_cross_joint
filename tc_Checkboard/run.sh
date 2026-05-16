@@ -5,37 +5,30 @@ DATE1=`date +%s%N|cut -c1-13`
 timefile="runtime.txt"
 rm $timefile
 
-# create initial Velocity MOD
-cd surf_inv_direct
-  bash run.sh
-  cd results
-  python3 out2init.py mod_iter10.dat MOD
-  cp MOD ../../surf_inv
-  cd ..
+#---
+#   Firstly, We create the initial model
+#---
+cd check1
+   bash bash.sh
+   #bash bash.sh
 cd ..
 
-# create initial Gravity MOD
+#---
+#   Secondly, We perform the inversion with only surface wave data
+#---
+
+cd surf_inv_direct
+   bash run_cb.sh
+   cd results
+    python3 out2init.py mod_iter10.dat MOD
+    cp MOD ../../surf_inv
+   cd ..
+cd ..
+
 #使用经验公式将速度模型转化为初始密度模型
 python3 veltodensi.py \
     surf_inv_direct/results/mod_iter10.dat \
     gravity_inv/initial/joint_mod_iter.dat
-#cd gravity_inv_direct
-  #bash run.sh
-  #cd results
-    #cp joint_mod_iter10.dat ../../gravity_inv/initial/joint_mod_iter.dat
-  #cd ..
-#cd ..
-
-##
-cd surf_inv
-  rm info*
-cd ..
-
-cd gravity_inv
-  rm info*
-cd ..
-##
-
 ############
 echo "Pre-calculating Gravity Matrix..."
 cd gravity_inv
@@ -54,12 +47,14 @@ cd gravity_inv
   fi
 cd ..
 ###########
-###########
+#---
+#   Thirdly, We perform the cross joint inversion code
+#---
 for i in {1..10}
   do
   # direct surf inversion
   cd surf_inv
-    bash run.sh
+    bash run_cb.sh
     cp info_surf.txt info_surf${i}.txt
     rm -r info_surf.txt
     cd results 
@@ -72,7 +67,7 @@ for i in {1..10}
 
   # direct gravity inversion
   cd gravity_inv
-    bash run.sh
+    bash run_cb.sh
     cp info_joint.txt info_joint${i}.txt
     cd results 
       bash bash.sh
@@ -94,24 +89,12 @@ for i in {1..10}
   
 done
 ###########
-###########
 
 #plot results
-cd results/surf
-  bash bash.sh
-cd ..
-  
-cd gravity
+cd results/gmt_vel_joint
   bash bash.sh
 cd ..
 
-cd results
-  #cp mod_iter.dat ./gmt_slice_ref/mod_iter.dat
-  cd gmt_slice_ref
-     bash bash.sh
-  cd ..
-cd ..
-    
 end=`date`
 DATE2=`date +%s%N|cut -c1-13`
 
@@ -120,4 +103,3 @@ echo $start >> $timefile
 echo end time >>$timefile
 echo $end   >>$timefile
 echo "Running time:: $(($((${DATE2}-${DATE1}))/60000)) min" >>$timefile
-

@@ -20,13 +20,97 @@ gfortran checkboard.f90 -o checkboard
 #---
 
 
-for depth in 000 002 004 006 008 010 015 020 025 030 035 040 045 050 055 060
+for depth in 000 002 004 006 008 010 015 020
 do
     #----
     #    set the initial parameter file of the model. 
     #----
-    dv1="-0.3"
-    dv2="0.3"
+    dv1="-0.4"
+    dv2="0.4"
+    grdlon="97.0 102.0 10" 
+    grdlat="22.0 27.0 10"
+    echo $dv1 $dv2 >checkboard.in
+    echo $grdlon  >>checkboard.in
+    echo $grdlat  >>checkboard.in
+    echo $depth   >>checkboard.in
+    rm grdfile.txt
+    ./checkboard
+    
+    echo $depth >depth.txt
+    mv depth.txt gmt
+    #---
+    #   interpolate the initial checkboard model
+    #---
+    cd gmt
+       bash scale.sh
+       cp checkboard.jpg ../allfig/${depth}km.jpg
+       cp interpvel.txt  ../model/${depth}km.txt
+    cd ..
+done
+
+for depth in 025 030 035 040 
+do
+    #----
+    #    set the initial parameter file of the model. 
+    #----
+    dv1="0.4"
+    dv2="-0.4"
+    grdlon="97.0 102.0 10" 
+    grdlat="22.0 27.0 10"
+    echo $dv1 $dv2 >checkboard.in
+    echo $grdlon  >>checkboard.in
+    echo $grdlat  >>checkboard.in
+    echo $depth   >>checkboard.in
+    rm grdfile.txt
+    ./checkboard
+    
+    echo $depth >depth.txt
+    mv depth.txt gmt
+    #---
+    #   interpolate the initial checkboard model
+    #---
+    cd gmt
+       bash scale.sh
+       cp checkboard.jpg ../allfig/${depth}km.jpg
+       cp interpvel.txt  ../model/${depth}km.txt
+    cd ..
+done
+
+for depth in 045 050 055 060
+do
+    #----
+    #    set the initial parameter file of the model. 
+    #----
+    dv1="-0.4"
+    dv2="0.4"
+    grdlon="97.0 102.0 10" 
+    grdlat="22.0 27.0 10"
+    echo $dv1 $dv2 >checkboard.in
+    echo $grdlon  >>checkboard.in
+    echo $grdlat  >>checkboard.in
+    echo $depth   >>checkboard.in
+    rm grdfile.txt
+    ./checkboard
+    
+    echo $depth >depth.txt
+    mv depth.txt gmt
+    #---
+    #   interpolate the initial checkboard model
+    #---
+    cd gmt
+       bash scale.sh
+       cp checkboard.jpg ../allfig/${depth}km.jpg
+       cp interpvel.txt  ../model/${depth}km.txt
+    cd ..
+done
+
+for depth in 030  
+do
+    #----
+    #    set the initial parameter file of the model. 
+    #----
+    dv1="0.4"
+    dv2="-0.4"
     grdlon="97.0 102.0 10" 
     grdlat="22.0 27.0 10"
     echo $dv1 $dv2 >checkboard.in
